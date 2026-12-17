@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الفوج الكشفي الرابع بالقحطانية - نظام الإدارة</title>
+    <style>
+        :root {
+            --navy-dark: #0a1428;
+            --navy-royal: #142850;
+            --gold-bright: #f4c430;
+            --gold-dark: #c59b27;
+            --crimson: #c81d25;
+            --bg-light: #f0f4f8;
+            --card: #ffffff;
+            --text: #0f172a;
+            --success: #15803d;
+            --warning: #d97706;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg-light); color: var(--text); padding-bottom: 70px; }
+
+        /* شاشة تسجيل الدخول */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, var(--navy-royal), var(--navy-dark));
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .login-box {
+            background: rgba(10, 20, 40, 0.75);
+            backdrop-filter: blur(12px);
+            border: 2px solid var(--gold-bright);
+            border-radius: 18px;
+            padding: 28px 22px;
+            width: 100%;
+            max-width: 390px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+        }
+        .login-logo {
+            width: 135px;
+            height: 135px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            border: 3px solid var(--gold-bright);
+            overflow: hidden;
+            background: #070e1c;
+            box-shadow: 0 0 25px rgba(244, 196, 48, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-logo img, .login-logo svg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .change-logo-link {
+            display: inline-block;
+            font-size: 0.78rem;
+            color: var(--gold-bright);
+            background: rgba(244, 196, 48, 0.12);
+            border: 1px dashed var(--gold-bright);
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-bottom: 14px;
+            transition: 0.2s;
+        }
+        .change-logo-link:hover { background: rgba(244, 196, 48, 0.25); }
+        .login-box h2 { color: var(--gold-bright); font-size: 1.3rem; margin-bottom: 5px; }
+        .login-box p { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 18px; }
+        .login-box input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--gold-bright);
+            background: rgba(7, 14, 28, 0.9);
+            color: white;
+            text-align: center;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+        }
+        .login-box input[type="password"]::placeholder { letter-spacing: normal; font-size: 0.9rem; color: #94a3b8; }
+        #login-error { color: #fca5a5; font-size: 0.85rem; margin-top: 10px; display: none; }
+
+        /* واجهة التطبيق */
+        #app-wrapper { display: none; }
+
+        header { 
+            background: radial-gradient(circle at top, var(--navy-royal), var(--navy-dark)); 
+            color: white; 
+            padding: 12px 15px; 
+            border-bottom: 3px solid var(--gold-bright);
+            box-shadow: 0 4px 12px rgba(10, 20, 40, 0.3); 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+        }
+        .header-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .header-brand { display: flex; align-items: center; gap: 12px; }
+        .logo-wrapper {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            border: 2px solid var(--gold-bright);
+            box-shadow: 0 0 12px rgba(244, 196, 48, 0.4);
+            overflow: hidden;
+            background: #070e1c;
+            flex-shrink: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-wrapper img, .logo-wrapper svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+        header h1 { font-size: 1.15rem; color: var(--gold-bright); margin-bottom: 3px; }
+        header p { font-size: 0.8rem; color: #e2e8f0; }
+
+        nav { display: flex; overflow-x: auto; background: var(--navy-dark); border-bottom: 1px solid var(--navy-royal); position: sticky; top: 93px; z-index: 99; }
+        nav button { flex: 1; min-width: 95px; padding: 12px 6px; border: none; background: none; font-weight: bold; color: #cbd5e1; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s; font-size: 0.85rem; white-space: nowrap; }
+        nav button.active { color: var(--gold-bright); border-bottom-color: var(--gold-bright); background: rgba(244, 196, 48, 0.1); }
+
+        .container { max-width: 900px; margin: 15px auto; padding: 0 15px; }
+        .section { display: none; animation: fadeIn 0.3s; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card); border-radius: 10px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(10, 20, 40, 0.06); border-top: 3px solid var(--navy-royal); }
+        .card h2 { font-size: 1.05rem; color: var(--navy-dark); margin-bottom: 12px; border-bottom: 2px solid var(--bg-light); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 15px; }
+        .stat-box { background: var(--card); padding: 15px; border-radius: 10px; text-align: center; border-right: 4px solid var(--gold-bright); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .stat-box h3 { font-size: 1.5rem; color: var(--navy-royal); }
+        .stat-box span { font-size: 0.8rem; color: #475569; font-weight: bold; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy-royal); }
+        
+        button.btn, label.btn { background: var(--navy-royal); color: var(--gold-bright); border: 1px solid var(--gold-bright); padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.2s; display: inline-block; text-align: center; }
+        button.btn:hover, label.btn:hover { background: var(--navy-dark); }
+        button.btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; }
+        button.btn-danger { background: var(--crimson); color: white; border: none; }
+        button.btn-success { background: var(--success); color: white; border: none; }
+        button.btn-warning { background: var(--warning); color: white; border: none; }
+        button.btn-gold, label.btn-gold { background: var(--gold-bright); color: var(--navy-dark); border: none; }
+        button.btn-gold:hover, label.btn-gold:hover { background: var(--gold-dark); }
+        button.btn-outline { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        th, td { padding: 10px; text-align: right; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: var(--navy-dark); color: var(--gold-bright); }
+        tr:hover { background-color: #f8fafc; }
+
+        .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
+        .badge-navy { background: #dbeafe; color: var(--navy-dark); }
+        .badge-red { background: #fee2e2; color: var(--crimson); }
+        .badge-gold { background: #fef3c7; color: #92400e; }
+        .badge-green { background: #dcfce7; color: #166534; }
+
+        .check-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+        .check-item label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 500; flex: 1; }
+        .check-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--navy-royal); cursor: pointer; }
+        .completed-text { text-decoration: line-through; color: #94a3b8; }
+        .progress-bar { width: 100%; background: #e2e8f0; height: 10px; border-radius: 5px; overflow: hidden; margin-bottom: 15px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--navy-royal), var(--gold-bright)); width: 0%; transition: 0.3s; }
+
+        .att-summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.85rem; font-weight: bold; }
+        .att-btn-group { display: flex; gap: 5px; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+
+<!-- شاشة تسجيل الدخول -->
+<div id="login-screen">
+    <div class="login-box">
+        <div class="login-logo" id="login-logo-box"></div>
+        <label class="change-logo-link">
+            📸 تثبيت صورة الشعار الأصلية
+            <input type="file" accept="image/*" style="display:none" onchange="uploadLogo(event)">
+        </label>
+        <h2>الفوج الكشفي الرابع بالقحطانية</h2>
+        <p>نظام الإدارة الكشفية المعتمد</p>
+        <input type="password" id="password-input" placeholder="أدخل كلمة المرور للدخول" onkeyup="if(event.key==='Enter') checkLogin()">
+        <button class="btn btn-gold" onclick="checkLogin()">دخول للنظام</button>
+        <div id="login-error">كلمة المرور غير صحيحة! حاول مرة أخرى.</div>
+    </div>
+</div>
+
+<!-- محتوى التطبيق -->
+<div id="app-wrapper">
+    <header>
+        <div class="header-inner">
+            <div class="header-brand">
+                <div class="logo-wrapper" id="header-logo-box" onclick="openSettingsTab()" title="اضغط لتغيير صورة الشعار"></div>
+                <div>
+                    <h1>الفوج الكشفي الرابع بالقحطانية</h1>
+                    <p>نظام الإدارة الشامل</p>
+                </div>
+            </div>
+            <button class="btn btn-sm btn-danger" onclick="logout()">خروج</button>
+        </div>
+    </header>
+
+    <nav id="main-nav">
+        <button class="active" data-tab="dashboard" onclick="showTab('dashboard', this)">📊 الرئيسية</button>
+        <button data-tab="attendance" onclick="showTab('attendance', this)">✅ تفقد الحضور</button>
+        <button data-tab="inspection" onclick="showTab('inspection', this)">📋 جاهزية الاجتماع</button>
+        <button data-tab="plans" onclick="showTab('plans', this)">🗓️ الخطط القادمة</button>
+        <button data-tab="scouts" onclick="showTab('scouts', this)">🏕️ الأفراد</button>
+        <button data-tab="finance" onclick="showTab('finance', this)">💰 الصندوق</button>
+        <button data-tab="inventory" onclick="showTab('inventory', this)">🎒 المخزن</button>
+        <button data-tab="backup" onclick="showTab('backup', this)">⚙️ الشعار والنسخ</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- 1. لوحة القيادة -->
+        <div id="dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-box"><h3 id="stat-scouts">0</h3><span>إجمالي الأفراد</span></div>
+                <div class="stat-box"><h3 id="stat-plans">0</h3><span>خطط قادمة</span></div>
+                <div class="stat-box"><h3 id="stat-balance">0</h3><span>رصيد الصندوق</span></div>
+                <div class="stat-box"><h3 id="stat-top">-</h3><span>أعلى طليعة نقاطاً</span></div>
+            </div>
+
+            <div class="card">
+                <h2>📌 لوحة القرارات والملاحظات السريعة</h2>
+                <textarea id="quick-notes" rows="4" placeholder="اكتب هنا قرارات مجلس القادة، التوجيهات العامة، أو الملاحظات العاجلة..." oninput="saveNotes()"></textarea>
+            </div>
+        </div>
+
+        <!-- 2. تفقد حضور الأفراد والنقاط -->
+        <div id="attendance" class="section">
+            <div class="card">
+                <h2>✅ تفقد حضور الأفراد للاجتماع</h2>
+                <div class="form-grid">
+                    <div>
+                        <label style="font-size:0.8rem; color:#475569; font-weight:bold;">تاريخ الاجتماع:</label>
+                        <input type="date" id="att-date" onchange="renderAttendance()">
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem; color:#475569; font-weight:bold;">تصفية حسب الوحدة:</label>
+                        <select id="att-unit-filter" onchange="renderAttendance()">
+                            <option value="الكل">جميع وحدات الفوج</option>
+                            <option value="أشبال">مرحلة الأشبال</option>
+                            <option value="كشاف">مرحلة الكشاف</option>
+                            <option value="متقدم">مرحلة المتقدم</option>
+                            <option value="جوالة">مرحلة الجوالة</option>
+                            <option value="قادة">هيئة القيادة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="att-summary">
+                    <span style="color:var(--success)">✅ حاضر: <span id="count-present">0</span></span>
+                    <span style="color:var(--crimson)">❌ غائب: <span id="count-absent">0</span></span>
+                    <span style="color:var(--warning)">⚠️ بعذر: <span id="count-excused">0</span></span>
+                    <span style="color:#475569">⏳ لم يُسجل: <span id="count-pending">0</span></span>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>الوحدة / الطليعة</th>
+                                <th>حالة الحضور اليوم</th>
+                                <th>النقاط</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-list"></tbody>
+                    </table>
+                </div>
+
+                <button class="btn btn-gold" style="margin-top:15px;" onclick="archiveAttendanceSession()">💾 حفظ واعتماد كشف حضور هذا الاجتماع في الأرشيف</button>
+            </div>
+
+            <div class="card">
+                <h2>🗂️ أرشيف جلسات الحضور السابقة</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>الحضور</th>
+                                <th>الغياب</th>
+                                <th>بعذر</th>
+                                <th>إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-archive-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. تفقد جاهزية الاجتماع -->
+        <div id="inspection" class="section">
+            <div class="card">
+                <h2>
+                    <span>📋 قائمة تفقد جاهزية الاجتماع</span>
+                    <span id="inspection-percent" class="badge badge-gold">0%</span>
+                </h2>
+                <div class="progress-bar"><div id="inspection-bar" class="progress-fill"></div></div>
+                
+                <div class="form-grid" style="grid-template-columns: 3fr 1fr;">
+                    <input type="text" id="new-check-item" placeholder="أضف بند تفقد جديد...">
+                    <button class="btn" onclick="addCheckItem()">إضافة</button>
+                </div>
+
+                <div id="checklist-container"></div>
+                
+                <button class="btn btn-gold" style="margin-top:15px;" onclick="resetChecklist()">🔄 تصفير التفقد لاجتماع جديد</button>
+            </div>
+        </div>
+
+        <!-- 4. الخطط القادمة -->
+        <div id="plans" class="section">
+            <div class="card">
+                <h2>🗓️ إضافة خطة أو نشاط قادم</h2>
+                <div class="form-grid">
+                    <select id="p-target">
+                        <option value="الفوج كامل">⚜️ الفوج كامل</option>
+                        <option value="الأشبال">🐺 وحدة الأشبال</option>
+                        <option value="الكشاف">🏕️ وحدة الكشاف</option>
+                        <option value="المتقدم">🧭 وحدة المتقدم</option>
+                        <option value="الجوالة">🔥 عشيرة الجوالة</option>
+                        <option value="القادة">🎖️ مجلس القادة</option>
+                    </select>
+                    <input type="date" id="p-date">
+                    <input type="text" id="p-title" placeholder="عنوان النشاط / الخطة">
+                    <input type="text" id="p-goal" placeholder="الهدف أو المكان / المسؤول">
+                </div>
+                <button class="btn" onclick="addPlan()">إضافة للجدول الزمني</button>
+            </div>
+
+            <div class="card">
+                <h2>📌 جدول الخطط القادمة</h2>
+                <select id="filter-plan" onchange="renderPlans()" style="margin-bottom:10px;">
+                    <option value="الكل">عرض جميع الخطط (الفوج وكافة الوحدات)</option>
+                    <option value="الفوج كامل">خطط الفوج كامل فقط</option>
+                    <option value="الأشبال">خطط وحدة الأشبال</option>
+                    <option value="الكشاف">خطط وحدة الكشاف</option>
+                    <option value="المتقدم">خطط وحدة المتقدم</option>
+                    <option value="الجوالة">خطط عشيرة الجوالة</option>
+                    <option value="القادة">خطط مجلس القادة</option>
+                </select>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الجهة</th>
+                                <th>التاريخ</th>
+                                <th>النشاط / الخطة</th>
+                                <th>التفاصيل</th>
+                                <th>الحالة</th>
+                                <th>حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="plans-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. إدارة الأفراد -->
+        <div id="scouts" class="section">
+            <div class="card">
+                <h2>➕ إضافة فرد جديد للفوج</h2>
+                <div class="form-grid">
+                    <input type="text" id="s-name" placeholder="الاسم الثلاثي">
+                    <select id="s-unit">
+                        <option value="أشبال">مرحلة الأشبال</option>
+                        <option value="كشاف">مرحلة الكشاف</option>
+                        <option value="متقدم">مرحلة المتقدم</option>
+                        <option value="جوالة">مرحلة الجوالة</option>
+                        <option value="قادة">هيئة القيادة</option>
+                    </select>
+                    <input type="text" id="s-patrol" placeholder="اسم الطليعة / السداسي">
+                    <input type="text" id="s-phone" placeholder="رقم الهاتف / ولي الأمر">
+                </div>
+                <button class="btn" onclick="addScout()">حفظ في قاعدة البيانات</button>
+            </div>
+
+            <div class="card">
+                <h2>📋 سجل أفراد الفوج</h2>
+                <input type="text" id="search-scout" placeholder="🔍 ابحث بالاسم أو الطليعة..." onkeyup="renderScouts()" style="margin-bottom:10px;">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>المرحلة</th>
+                                <th>الطليعة</th>
+                                <th>الهاتف</th>
+                                <th>النقاط</th>
+                                <th>حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scouts-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. الإدارة المالية -->
+        <div id="finance" class="section">
+            <div class="card">
+                <h2>💰 تسجيل حركة مالية (وارد / صادر)</h2>
+                <div class="form-grid">
+                    <select id="f-type">
+                        <option value="in">📥 وارد (اشتراك / تبرع)</option>
+                        <option value="out">📤 صادر (مصاريف / شراء)</option>
+                    </select>
+                    <input type="number" id="f-amount" placeholder="المبلغ">
+                    <input type="text" id="f-desc" placeholder="البيان (مثال: اشتراك شهر 12)">
+                </div>
+                <button class="btn" onclick="addFinance()">تسجيل الحركة المالية</button>
+            </div>
+
+            <div class="card">
+                <h2>📑 السجل المالي (الرصيد الحالي: <span id="finance-total" style="color:var(--success)">0</span>)</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>النوع</th>
+                                <th>المبلغ</th>
+                                <th>البيان</th>
+                                <th>حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="finance-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. المخزن والعُهد -->
+        <div id="inventory" class="section">
+            <div class="card">
+                <h2>🎒 إضافة عُهدة للمخزن</h2>
+                <div class="form-grid">
+                    <input type="text" id="i-name" placeholder="اسم المادة (مثال: خيمة، حبل، علم)">
+                    <input type="number" id="i-qty" placeholder="العدد المتوفر">
+                    <input type="text" id="i-holder" placeholder="بحوزة من؟ (اتركه فارغاً إذا بالمخزن)">
+                </div>
+                <button class="btn" onclick="addInventory()">إضافة للمخزن</button>
+            </div>
+
+            <div class="card">
+                <h2>📦 جرد المخزن والعُهد</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>المادة</th>
+                                <th>العدد</th>
+                                <th>الحالة / المستلم</th>
+                                <th>حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. الشعار والنسخ الاحتياطي -->
+        <div id="backup" class="section">
+            <div class="card">
+                <h2>🖼️ تثبيت صورة الشعار الأصلية</h2>
+                <p style="font-size:0.9rem; margin-bottom:10px; color:#475569;">
+                    اختر صورة شعار الفوج من استوديو الصور في هاتفك ليتم حفظها وتثبيتها في شاشة الدخول وأعلى التطبيق بشكل دائم:
+                </p>
+                <label class="btn btn-gold">
+                    📸 اختيار صورة الشعار من الجهاز
+                    <input type="file" accept="image/*" style="display:none" onchange="uploadLogo(event)">
+                </label>
+            </div>
+
+            <div class="card">
+                <h2>🔄 مشاركة البيانات والنسخ الاحتياطي</h2>
+                <p style="font-size:0.9rem; margin-bottom:15px; line-height:1.6;">
+                    البيانات تُحفظ تلقائياً على هذا الجهاز. لمشاركة السجل مع قائد آخر، قم بتصدير الملف وإرساله عبر واتساب أو تيليغرام.
+                </p>
+                <div class="form-grid">
+                    <button class="btn" onclick="exportData()">📥 تصدير نسخة احتياطية</button>
+                    <label class="btn btn-gold">
+                        📤 استيراد نسخة احتياطية
+                        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+                    </label>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const PASS_KEY = "scoutt1202";
+
+    // شعار كشفي مطابق للهوية (زنبقة + سنابل + شريط كن مستعداً + اسم الفوج)
+    const detailedSvgLogo = `
+        <svg viewBox="0 0 200 200" xmlns="http://w3.org">
+            <defs>
+                <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#142850"/>
+                    <stop offset="100%" stop-color="#070e1c"/>
+                </radialGradient>
+            </defs>
+            <circle cx="100" cy="100" r="96" fill="url(#bgGrad)" stroke="#f4c430" stroke-width="4"/>
+            <circle cx="100" cy="100" r="88" fill="none" stroke="#f4c430" stroke-width="1" stroke-opacity="0.45"/>
+            
+            <!-- الزنبقة الكشفية -->
+            <path d="M100 22 C83 52, 83 84, 100 108 C117 84, 117 52, 100 22 Z" fill="#f4c430" stroke="#142850" stroke-width="3"/>
+            <path d="M96 106 C65 94, 40 72, 50 48 C60 32, 83 60, 96 94 Z" fill="#c81d25" stroke="#142850" stroke-width="3"/>
+            <path d="M104 106 C135 94, 160 72, 150 48 C140 32, 117 60, 104 94 Z" fill="#c81d25" stroke="#142850" stroke-width="3"/>
+            
+            <!-- سنابل القمح -->
+            <path d="M100 38 L100 94 M94 49 L100 44 L106 49 M93 61 L100 55 L107 61 M93 73 L100 67 L107 73" stroke="#b45309" stroke-width="2" fill="none"/>
+            <path d="M60 58 Q75 73 88 90" stroke="#f4c430" stroke-width="2" fill="none"/>
+            <path d="M140 58 Q125 73 112 90" stroke="#f4c430" stroke-width="2" fill="none"/>
+
+            <!-- الرباط الأزرق -->
+            <rect x="79" y="104" width="42" height="11" rx="4" fill="#1e40af" stroke="#f4c430" stroke-width="2"/>
+            <path d="M85 115 L79 132 L95 126 L100 134 L105 126 L121 132 L115 115 Z" fill="#f4c430" stroke="#142850" stroke-width="2"/>
+
+            <!-- شريط الشعار -->
+            <path d="M46 136 Q100 152 154 136 L148 153 Q100 167 52 153 Z" fill="#f4c430" stroke="#1e40af" stroke-width="2.5"/>
+            <text x="100" y="151" font-size="11.5" font-weight="bold" fill="#0a1428" text-anchor="middle">كن مستعداً</text>
+            
+            <!-- اسم الفوج -->
+            <text x="100" y="179" font-size="11" font-weight="bold" fill="#f4c430" text-anchor="middle">الفوج الكشفي الرابع بالقحطانية</text>
+        </svg>
+    `;
+
+    const defaultChecklist = [
+        { id: 1, text: "تحضير مكان الاجتماع وتأمين السلامة", done: false },
+        { id: 2, text: "تجهيز سارية العلم والأعلام الكشفية", done: false },
+        { id: 3, text: "تفقد الزي الكشفي الكامل والمنديل للأفراد", done: false },
+        { id: 4, text: "إحضار سجل الحضور والغياب وسجل الطلائع", done: false },
+        { id: 5, text: "تجهيز أدوات الفقرة التدريبية والألعاب الكشفية", done: false },
+        { id: 6, text: "تفقد حقيبة الإسعافات الأولية", done: false }
+    ];
+
+    let db = JSON.parse(localStorage.getItem('qah_scout_fawj4_v4')) || {
+        scouts: [],
+        finance: [],
+        inventory: [],
+        plans: [],
+        checklist: defaultChecklist,
+        attendanceRecords: {},
+        attendanceArchive: [],
+        notes: "",
+        logo: ""
+    };
+
+    // --- تسجيل الدخول ---
+    function checkLogin() {
+        const input = document.getElementById('password-input').value.trim();
+        const err = document.getElementById('login-error');
+        if (input === PASS_KEY) {
+            sessionStorage.setItem('fawj4_logged_in', 'true');
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-wrapper').style.display = 'block';
+            err.style.display = 'none';
+            updateAll();
+        } else {
+            err.style.display = 'block';
+        }
+    }
+
+    function logout() {
+        sessionStorage.removeItem('fawj4_logged_in');
+        document.getElementById('password-input').value = '';
+        document.getElementById('app-wrapper').style.display = 'none';
+        document.getElementById('login-screen').style.display = 'flex';
+    }
+
+    function initAuth() {
+        renderLogos();
+        const dateInput = document.getElementById('att-date');
+        if (dateInput && !dateInput.value) {
+            dateInput.value = new Date().toISOString().slice(0, 10);
+        }
+        if (sessionStorage.getItem('fawj4_logged_in') === 'true') {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-wrapper').style.display = 'block';
+            updateAll();
+        }
+    }
+
+    function saveDB() {
+        localStorage.setItem('qah_scout_fawj4_v4', JSON.stringify(db));
+        updateAll();
+    }
+
+    function showTab(tabId, btnElement) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        if (btnElement) btnElement.classList.add('active');
+    }
+
+    function openSettingsTab() {
+        const btn = document.querySelector('#main-nav button[data-tab="backup"]');
+        showTab('backup', btn);
+    }
+
+    // --- الشعار ---
+    function uploadLogo(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const size = 300;
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, size, size);
+                db.logo = canvas.toDataURL('image/png');
+                saveDB();
+                alert('تم حفظ وتثبيت صورة الشعار بنجاح في شاشة الدخول والتطبيق!');
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function renderLogos() {
+        const loginBox = document.getElementById('login-logo-box');
+        const headerBox = document.getElementById('header-logo-box');
+        if (db.logo) {
+            const imgTag = `<img src="${db.logo}" alt="شعار الفوج">`;
+            loginBox.innerHTML = imgTag;
+            headerBox.innerHTML = imgTag;
+        } else {
+            // يحاول تحميل logo.png أو logo.jpg تلقائياً، وإلا يعرض الشعار المدمج بوضوح
+            const fallbackImg = `<img src="logo.png" onerror="this.onerror=null; this.src='logo.jpg'; this.onerror=function(){ this.parentElement.innerHTML = detailedSvgLogo; };" alt="شعار الفوج">`;
+            loginBox.innerHTML = fallbackImg;
+            headerBox.innerHTML = fallbackImg;
+        }
+    }
+
+    // --- تفقد حضور الأفراد ---
+    function setAttendanceStatus(scoutId, status) {
+        const date = document.getElementById('att-date').value || new Date().toISOString().slice(0, 10);
+        if (!db.attendanceRecords) db.attendanceRecords = {};
+        if (!db.attendanceRecords[date]) db.attendanceRecords[date] = {};
+
+        const prevStatus = db.attendanceRecords[date][scoutId];
+        db.attendanceRecords[date][scoutId] = status;
+
+        const scout = db.scouts.find(s => s.id === scoutId);
+        if (scout) {
+            if (status === 'present' && prevStatus !== 'present') {
+                scout.points += 10;
+            } else if (status !== 'present' && prevStatus === 'present') {
+                scout.points = Math.max(0, scout.points - 10);
+            }
+        }
+        saveDB();
+    }
+
+    function renderAttendance() {
+        const date = document.getElementById('att-date').value || new Date().toISOString().slice(0, 10);
+        const unitFilter = document.getElementById('att-unit-filter').value;
+        const list = document.getElementById('attendance-list');
+        list.innerHTML = '';
+
+        const dayRecords = (db.attendanceRecords && db.attendanceRecords[date]) ? db.attendanceRecords[date] : {};
+        let present = 0, absent = 0, excused = 0, pending = 0;
+
+        const filteredScouts = db.scouts.filter(s => unitFilter === 'الكل' || s.unit === unitFilter);
+
+        filteredScouts.forEach(s => {
+            const st = dayRecords[s.id] || 'pending';
+            if (st === 'present') present++;
+            else if (st === 'absent') absent++;
+            else if (st === 'excused') excused++;
+            else pending++;
+
+            list.innerHTML += `
+                <tr>
+                    <td><strong>${s.name}</strong></td>
+                    <td><span class="badge badge-navy">${s.unit}</span> - ${s.patrol}</td>
+                    <td>
+                        <div class="att-btn-group">
+                            <button class="btn btn-sm ${st === 'present' ? 'btn-success' : 'btn-outline'}" onclick="setAttendanceStatus(${s.id}, 'present')">حاضر ✅</button>
+                            <button class="btn btn-sm ${st === 'absent' ? 'btn-danger' : 'btn-outline'}" onclick="setAttendanceStatus(${s.id}, 'absent')">غائب ❌</button>
+                            <button class="btn btn-sm ${st === 'excused' ? 'btn-warning' : 'btn-outline'}" onclick="setAttendanceStatus(${s.id}, 'excused')">بعذر ⚠️</button>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge badge-gold">${s.points}</span>
+                        <button class="btn btn-sm btn-gold" onclick="addPoints(${s.id}, 5)" title="إضافة نقاط تميز">+5</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('count-present').innerText = present;
+        document.getElementById('count-absent').innerText = absent;
+        document.getElementById('count-excused').innerText = excused;
+        document.getElementById('count-pending').innerText = pending;
+
+        renderAttendanceArchive();
+    }
+
+    function archiveAttendanceSession() {
+        const date = document.getElementById('att-date').value;
+        if (!date) return alert('يرجى تحديد تاريخ الاجتماع');
+        const present = parseInt(document.getElementById('count-present').innerText);
+        const absent = parseInt(document.getElementById('count-absent').innerText);
+        const excused = parseInt(document.getElementById('count-excused').innerText);
+
+        if (present + absent + excused === 0) return alert('لم يتم تسجيل حضور أو غياب أي فرد بعد!');
+
+        if (!db.attendanceArchive) db.attendanceArchive = [];
+        db.attendanceArchive = db.attendanceArchive.filter(a => a.date !== date);
+        db.attendanceArchive.unshift({ id: Date.now(), date, present, absent, excused });
+        saveDB();
+        alert('تم اعتماد وحفظ كشف حضور اجتماع تاريخ ' + date + ' في الأرشيف!');
+    }
+
+    function deleteArchive(id) {
+        db.attendanceArchive = db.attendanceArchive.filter(a => a.id !== id);
+        saveDB();
+    }
+
+    function renderAttendanceArchive() {
+        const list = document.getElementById('attendance-archive-list');
+        if (!list) return;
+        list.innerHTML = '';
+        (db.attendanceArchive || []).forEach(a => {
+            list.innerHTML += `
+                <tr>
+                    <td><strong>${a.date}</strong></td>
+                    <td><span class="badge badge-green">${a.present} حاضر</span></td>
+                    <td><span class="badge badge-red">${a.absent} غائب</span></td>
+                    <td><span class="badge badge-gold">${a.excused} بعذر</span></td>
+                    <td><button class="btn btn-sm btn-danger" onclick="deleteArchive(${a.id})">حذف</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    // --- جاهزية الاجتماع ---
+    function renderChecklist() {
+        const container = document.getElementById('checklist-container');
+        container.innerHTML = '';
+        let completed = 0;
+
+        db.checklist.forEach(item => {
+            if (item.done) completed++;
+            container.innerHTML += `
+                <div class="check-item">
+                    <label>
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheck(${item.id})">
+                        <span class="${item.done ? 'completed-text' : ''}">${item.text}</span>
+                    </label>
+                    <button class="btn btn-sm btn-danger" onclick="deleteCheckItem(${item.id})">×</button>
+                </div>
+            `;
+        });
+
+        const percent = db.checklist.length ? Math.round((completed / db.checklist.length) * 100) : 0;
+        document.getElementById('inspection-percent').innerText = percent + '%';
+        document.getElementById('inspection-bar').style.width = percent + '%';
+    }
+
+    function toggleCheck(id) {
+        const item = db.checklist.find(i => i.id === id);
+        if (item) { item.done = !item.done; saveDB(); }
+    }
+
+    function addCheckItem() {
+        const text = document.getElementById('new-check-item').value.trim();
+        if (!text) return;
+        db.checklist.push({ id: Date.now(), text, done: false });
+        document.getElementById('new-check-item').value = '';
+        saveDB();
+    }
+
+    function deleteCheckItem(id) {
+        db.checklist = db.checklist.filter(i => i.id !== id);
+        saveDB();
+    }
+
+    function resetChecklist() {
+        if (confirm('هل تريد إلغاء علامات الصح لبدء تفقد اجتماع جديد؟')) {
+            db.checklist.forEach(i => i.done = false);
+            saveDB();
+        }
+    }
+
+    // --- الخطط القادمة ---
+    function addPlan() {
+        const target = document.getElementById('p-target').value;
+        const date = document.getElementById('p-date').value || 'غير محدد';
+        const title = document.getElementById('p-title').value.trim();
+        const goal = document.getElementById('p-goal').value.trim() || '-';
+        if (!title) return alert('يرجى إدخال عنوان الخطة أو النشاط');
+
+        db.plans.push({ id: Date.now(), target, date, title, goal, done: false });
+        document.getElementById('p-title').value = '';
+        document.getElementById('p-goal').value = '';
+        saveDB();
+    }
+
+    function togglePlan(id) {
+        const plan = db.plans.find(p => p.id === id);
+        if (plan) { plan.done = !plan.done; saveDB(); }
+    }
+
+    function deletePlan(id) {
+        db.plans = db.plans.filter(p => p.id !== id);
+        saveDB();
+    }
+
+    function renderPlans() {
+        const filter = document.getElementById('filter-plan').value;
+        const list = document.getElementById('plans-list');
+        list.innerHTML = '';
+
+        const sorted = [...db.plans].sort((a, b) => a.date.localeCompare(b.date));
+
+        sorted.filter(p => filter === 'الكل' || p.target === filter).forEach(p => {
+            list.innerHTML += `
+                <tr style="${p.done ? 'opacity:0.6; background:#f8fafc;' : ''}">
+                    <td><span class="badge ${p.target === 'الفوج كامل' ? 'badge-navy' : 'badge-gold'}">${p.target}</span></td>
+                    <td>${p.date}</td>
+                    <td><strong class="${p.done ? 'completed-text' : ''}">${p.title}</strong></td>
+                    <td>${p.goal}</td>
+                    <td>
+                        <button class="btn btn-sm ${p.done ? 'badge-green' : 'btn-gold'}" onclick="togglePlan(${p.id})">
+                            ${p.done ? 'تم التنفيذ ✓' : 'قيد التخطيط'}
+                        </button>
+                    </td>
+                    <td><button class="btn btn-sm btn-danger" onclick="deletePlan(${p.id})">×</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    // --- الأفراد ---
+    function addScout() {
+        const name = document.getElementById('s-name').value.trim();
+        const unit = document.getElementById('s-unit').value;
+        const patrol = document.getElementById('s-patrol').value.trim() || 'عام';
+        const phone = document.getElementById('s-phone').value.trim() || '-';
+        if (!name) return alert('يرجى إدخال اسم الكشاف');
+
+        db.scouts.push({ id: Date.now(), name, unit, patrol, phone, points: 0 });
+        document.getElementById('s-name').value = '';
+        document.getElementById('s-patrol').value = '';
+        document.getElementById('s-phone').value = '';
+        saveDB();
+    }
+
+    function deleteScout(id) {
+        if (confirm('هل أنت متأكد من حذف هذا الفرد؟')) {
+            db.scouts = db.scouts.filter(s => s.id !== id);
+            saveDB();
+        }
+    }
+
+    function renderScouts() {
+        const query = document.getElementById('search-scout').value.toLowerCase();
+        const list = document.getElementById('scouts-list');
+        list.innerHTML = '';
+
+        db.scouts.filter(s => s.name.toLowerCase().includes(query) || s.patrol.toLowerCase().includes(query)).forEach(s => {
+            list.innerHTML += `
+                <tr>
+                    <td><strong>${s.name}</strong></td>
+                    <td><span class="badge badge-navy">${s.unit}</span></td>
+                    <td>${s.patrol}</td>
+                    <td>${s.phone}</td>
+                    <td><strong>${s.points}</strong></td>
+                    <td><button class="btn btn-sm btn-danger" onclick="deleteScout(${s.id})">حذف</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    function addPoints(id, pts) {
+        const scout = db.scouts.find(s => s.id === id);
+        if (scout) { scout.points += pts; saveDB(); }
+    }
+
+    // --- المالية ---
+    function addFinance() {
+        const type = document.getElementById('f-type').value;
+        const amount = parseFloat(document.getElementById('f-amount').value);
+        const desc = document.getElementById('f-desc').value.trim();
+        if (!amount || !desc) return alert('يرجى إدخال المبلغ والبيان');
+
+        const date = new Date().toLocaleDateString('ar-EG');
+        db.finance.unshift({ id: Date.now(), date, type, amount, desc });
+        document.getElementById('f-amount').value = '';
+        document.getElementById('f-desc').value = '';
+        saveDB();
+    }
+
+    function deleteFinance(id) {
+        db.finance = db.finance.filter(f => f.id !== id);
+        saveDB();
+    }
+
+    function renderFinance() {
+        const list = document.getElementById('finance-list');
+        list.innerHTML = '';
+        let total = 0;
+
+        db.finance.forEach(f => {
+            if (f.type === 'in') total += f.amount;
+            else total -= f.amount;
+
+            list.innerHTML += `
+                <tr>
+                    <td>${f.date}</td>
+                    <td><span class="badge ${f.type === 'in' ? 'badge-green' : 'badge-red'}">${f.type === 'in' ? 'وارد' : 'صادر'}</span></td>
+                    <td><strong>${f.amount}</strong></td>
+                    <td>${f.desc}</td>
+                    <td><button class="btn btn-sm btn-danger" onclick="deleteFinance(${f.id})">×</button></td>
+                </tr>
+            `;
+        });
+        document.getElementById('finance-total').innerText = total;
+        document.getElementById('stat-balance').innerText = total;
+    }
+
+    // --- المخزن ---
+    function addInventory() {
+        const name = document.getElementById('i-name').value.trim();
+        const qty = parseInt(document.getElementById('i-qty').value) || 1;
+        const holder = document.getElementById('i-holder').value.trim() || 'في المخزن';
+        if (!name) return alert('يرجى إدخال اسم المادة');
+
+        db.inventory.push({ id: Date.now(), name, qty, holder });
+        document.getElementById('i-name').value = '';
+        document.getElementById('i-qty').value = '';
+        document.getElementById('i-holder').value = '';
+        saveDB();
+    }
+
+    function deleteInventory(id) {
+        db.inventory = db.inventory.filter(i => i.id !== id);
+        saveDB();
+    }
+
+    function renderInventory() {
+        const list = document.getElementById('inventory-list');
+        list.innerHTML = '';
+        db.inventory.forEach(i => {
+            list.innerHTML += `
+                <tr>
+                    <td><strong>${i.name}</strong></td>
+                    <td>${i.qty}</td>
+                    <td><span class="badge ${i.holder === 'في المخزن' ? 'badge-green' : 'badge-gold'}">${i.holder}</span></td>
+                    <td><button class="btn btn-sm btn-danger" onclick="deleteInventory(${i.id})">حذف</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    function saveNotes() {
+        db.notes = document.getElementById('quick-notes').value;
+        localStorage.setItem('qah_scout_fawj4_v4', JSON.stringify(db));
+    }
+
+    function updateAll() {
+        renderLogos();
+        renderAttendance();
+        renderChecklist();
+        renderPlans();
+        renderScouts();
+        renderFinance();
+        renderInventory();
+        document.getElementById('quick-notes').value = db.notes || '';
+        document.getElementById('stat-scouts').innerText = db.scouts.length;
+        document.getElementById('stat-plans').innerText = db.plans.filter(p => !p.done).length;
+
+        const patrols = {};
+        db.scouts.forEach(s => { patrols[s.patrol] = (patrols[s.patrol] || 0) + s.points; });
+        let topPatrol = '-';
+        let maxPts = 0;
+        for (const [p, pts] of Object.entries(patrols)) {
+            if (pts > maxPts) { maxPts = pts; topPatrol = p; }
+        }
+        document.getElementById('stat-top').innerText = topPatrol;
+    }
+
+    function exportData() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", "fawj4_qahtaniyah_backup_" + new Date().toISOString().slice(0,10) + ".json");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                db = JSON.parse(e.target.result);
+                saveDB();
+                alert('تم استيراد بيانات الفوج بنجاح!');
+            } catch (err) {
+                alert('خطأ في قراءة الملف!');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    initAuth();
+</script>
+
+</body>
+</html>
